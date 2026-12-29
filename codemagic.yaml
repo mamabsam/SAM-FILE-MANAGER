@@ -1,0 +1,40 @@
+
+workflows:
+  sam_android:
+    name: SAM File Manager APK
+
+    max_build_duration: 30
+    instance_type: linux_x2
+
+    environment:
+      java: 17
+
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/wrapper
+
+    scripts:
+      - name: Check environment
+        script: |
+          java -version
+          gradle --version
+
+      - name: Create wrapper
+        script: |
+          gradle wrapper --gradle-version 8.9
+
+      - name: Build APK
+        script: |
+          chmod +x gradlew
+          ./gradlew --no-daemon \
+            --build-cache \
+            assembleDebug
+
+      - name: Verify APK
+        script: |
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          echo "APK BUILD SUCCESS"
+
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
